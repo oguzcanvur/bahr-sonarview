@@ -67,13 +67,25 @@ function ucKameraGuncelle() {
   $("#ucPusula").style.transform = `rotate(${(az * 180 / Math.PI).toFixed(1)}deg)`;
   UC.kirli = true;
 }
-function ucGorunum(ad) {
-  const g = UC.gen || 100;
+function ucGorunum(ad, akici = false) {
+  const g = UC.gen || 100, eski = { yar: UC.yar, az: UC.az, kut: UC.kut, h: UC.hedef?.clone() };
   if (ad === "ust") { UC.kut = 0.001; UC.az = 0; UC.yar = g * 1.9; }
   else if (ad === "yan") { UC.kut = 1.42; UC.az = 0; UC.yar = g * 2.1; }
   else { UC.kut = 1.0; UC.az = 0.55; UC.yar = g * 2.1; }
   UC.hedef = new THREE.Vector3(UC.merkez.x, UC.taban, UC.merkez.z);
-  ucKameraGuncelle();
+  cancelAnimationFrame(UC.ucus);
+  if (!akici || !eski.h || azHareket()) { ucKameraGuncelle(); return; }
+  // gorunumler arasi yumusak kamera gecisi
+  const yeni = { yar: UC.yar, az: UC.az, kut: UC.kut, h: UC.hedef.clone() }, t0 = performance.now();
+  const tur = Math.PI * 2; eski.az = yeni.az + (((eski.az - yeni.az) % tur) + tur * 1.5) % tur - Math.PI;
+  const adim = () => {
+    const f = Math.min(1, (performance.now() - t0) / 650), k = 1 - Math.pow(1 - f, 3);
+    for (const a of ["yar", "az", "kut"]) UC[a] = eski[a] + (yeni[a] - eski[a]) * k;
+    UC.hedef.lerpVectors(eski.h, yeni.h, k);
+    ucKameraGuncelle();
+    if (f < 1) UC.ucus = requestAnimationFrame(adim);
+  };
+  adim();
 }
 
 // ------------------------------------------------------------------ fare / dokunma
@@ -81,6 +93,7 @@ function ucEtkilesim(cnv) {
   cnv.addEventListener("contextmenu", e => e.preventDefault());
   cnv.addEventListener("pointerdown", e => {
     cnv.setPointerCapture(e.pointerId);
+    cancelAnimationFrame(UC.ucus);
     UC.surukle = { x: e.clientX, y: e.clientY, kaydir: e.button === 2 || e.shiftKey || e.button === 1 };
     $("#ucOkuma").hidden = true;
   });
@@ -359,7 +372,7 @@ function ucEfsane() {
   const grad = l => `linear-gradient(90deg, ${l.join(",")})`;
   if (UC.mod === "derinlik") e.innerHTML = `<b>${t("Derinlik")} (${birim()})</b><div class="skala" style="background:${grad(D.veri.renk || UC_RAMPA.derinlik)}"></div><div class="skala-et"><span>${nf(uzc(min), 1)}</span><span>${nf(uzc(max), 1)}</span></div><small>${t("Kontur aralığı")}: ${nf(uzc(UC.konturAdim), 2)} ${birim()}</small>`;
   else if (UC.mod === "egim") e.innerHTML = `<b>${t("Dip eğimi")} (°)</b><div class="skala" style="background:${grad(UC_RAMPA.egim)}"></div><div class="skala-et"><span>0</span><span>25+</span></div>`;
-  else if (UC.mod === "zemin") e.innerHTML = `<b>${t("Zemin sınıfları")} <span class="ince">(${t("göreli")})</span></b>` + (D.veri.kz?.siniflar || []).map(s => `<div class="sinif"><i style="background:${s.renk}"></i>${esc(s.ad)}</div>`).join("");
+  else if (UC.mod === "zemin") e.innerHTML = `<b>${t("Zemin sınıfları")} <span class="ince">(${t("göreli")})</span></b>` + (D.veri.kz?.siniflar || []).map(s => `<div class="sinif"><i style="background:${s.renk}"></i>${esc(t(s.ad))}</div>`).join("");
   else e.innerHTML = `<b>${t("Veri kaynağı")}</b><div class="sinif"><i style="background:${UC_KAYNAK[1]}"></i>${t("Ölçüm")}</div><div class="sinif"><i style="background:${UC_KAYNAK[2]}"></i>${t("Tahmin (uydu analizi)")}</div>`;
 }
 function ucBilgiYaz() {
@@ -387,7 +400,7 @@ function ucBagla() {
   $$("#ucKip button").forEach(b => b.onclick = () => { UC.kip = b.dataset.k; $$("#ucKip button").forEach(x => x.classList.toggle("aktif", x === b)); });
   $("#ucAlanSec").onclick = ucAlanSec;
   $("#ucAlanTemizle").onclick = () => { D.alan3d = null; ucAlanKaydet(); alanKatmaniCiz(); ucAlanYazi(); uc3dYukle(true); };
-  $$("#ucGorunum button").forEach(b => b.onclick = () => ucGorunum(b.dataset.g));
+  $$("#ucGorunum button").forEach(b => b.onclick = () => { ucGorunum(b.dataset.g, true); $$("#ucGorunum button").forEach(x => x.classList.toggle("aktif", x === b)); });
   $("#ucPng").onclick = () => ucDisari("png");
   $("#ucObj").onclick = () => ucDisari("obj");
   $("#ucStl").onclick = () => ucDisari("stl");
@@ -431,7 +444,7 @@ function alanKatmaniCiz() {
   if (!D.harita) return;
   if (D.alanKatman) { D.harita.removeLayer(D.alanKatman); D.alanKatman = null; }
   if (!D.alan3d) return;
-  D.alanKatman = L.polygon(D.alan3d.noktalar, { color: "#22d3ee", weight: 2.2, dashArray: "7 5", fillColor: "#22d3ee", fillOpacity: 0.08, interactive: false })
+  D.alanKatman = L.polygon(D.alan3d.noktalar, { color: "#45cbe6", weight: 2.2, dashArray: "7 5", fillColor: "#45cbe6", fillOpacity: 0.08, interactive: false })
     .bindTooltip(t("3B alanı"), { permanent: true, direction: "center", className: "olcu-etiket" }).addTo(D.harita);
 }
 function ucAlanSecildi(noktalar, tip) {
@@ -485,10 +498,10 @@ async function ucDisari(tur) {
       const src = UC.r.domElement, c = document.createElement("canvas");
       c.width = src.width; c.height = src.height;
       const g = c.getContext("2d"), gr = g.createLinearGradient(0, 0, 0, c.height);
-      gr.addColorStop(0, "#0e2440"); gr.addColorStop(1, "#050a14");
+      gr.addColorStop(0, "#14283a"); gr.addColorStop(1, "#0a121b");
       g.fillStyle = gr; g.fillRect(0, 0, c.width, c.height);
       g.drawImage(src, 0, 0);
-      g.fillStyle = "rgba(255,255,255,.75)"; g.font = `${Math.round(c.height / 38)}px Segoe UI, sans-serif`;
+      g.fillStyle = "rgba(255,255,255,.75)"; g.font = `${Math.round(c.height / 38)}px Geologica, Segoe UI, sans-serif`;
       const o = UC.veri.ozet;
       g.fillText(`${D.proje?.ad || "BAHR SONARVIEW"} · ${nf(o.alan_m2)} m² · ${nf(o.hacim_m3)} m³ · ${t("dikey büyütme")} ×${UC.E}`, c.height / 40, c.height - c.height / 40);
       blob = await new Promise(r => c.toBlob(r, "image/png"));

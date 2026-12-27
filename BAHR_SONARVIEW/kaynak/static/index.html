@@ -47,15 +47,14 @@
     <label id="yukleKart" class="yukle-kart" tabindex="0">
       <input type="file" id="dosyaSec" accept=".rsd,.RSD" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <div><b>Yeni kayıt yükle</b><span>Garmin .RSD dosyasını bırak ya da seç</span></div>
+      <b>Yeni kayıt yükle</b>
     </label>
     <div id="yuklemeDurum" class="yukleme-durum" hidden>
       <div class="satir"><span id="yuklemeAd">dosya</span><span id="yuklemeYuzde">%0</span></div>
       <div class="cubuk"><i id="yuklemeCubuk"></i></div>
     </div>
 
-    <div class="baslik-kucuk">Projeler</div>
-    <input id="projeAra" class="ara" type="search" placeholder="Projelerde ara…" aria-label="Projelerde ara">
+    <input id="projeAra" hidden class="ara" type="search" placeholder="Projelerde ara…" aria-label="Projelerde ara">
     <nav id="projeListe" class="proje-liste"></nav>
 
     <div class="kenar-menu">
@@ -63,7 +62,7 @@
       <button class="menu-oge" id="yardimBtn" title="Yardım"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7M12 17h.01" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>Yardım</span></button>
       <button class="menu-oge" id="hakkindaBtn" title="Hakkında"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 11v6M12 7.5h.01" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg><span>Hakkında</span><em id="guncelRozet" class="rozet" hidden>yeni</em></button>
     </div>
-    <div class="kenar-alt">Yerel çalışır · veriler bu bilgisayarda kalır</div>
+    <div class="kenar-alt">Veriler bu bilgisayarda kalır</div>
   </aside>
 
   <!-- ======================= ANA ALAN ======================= -->
@@ -73,19 +72,13 @@
     <!-- Karsilama -->
     <section id="karsilama" class="karsilama">
       <div class="karsilama-ic">
-        <img src="/static/logo.png" class="karsilama-logo" alt="">
+        <div id="karsilamaIsaret"></div>
         <h1>Sonar kaydını yükle, gölün dibini gör.</h1>
-        <p>Garmin balık bulucunun kartındaki <code>Sonar*.RSD</code> dosyasını bırak. Derinlik haritası, sonar görüntüleri ve grafikler birkaç dakikada hazır; zemin, hacim, değişim analizi ve mühendislik çıktıları tek tıkla.</p>
+        <p>Garmin balık bulucunun kartındaki <code>Sonar*.RSD</code> dosyasını yükle. Derinlik haritası, sonar görüntüsü ve hacim tablosu birkaç dakikada hazır olur.</p>
         <label class="buyuk-yukle" id="buyukYukle" tabindex="0">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <b>.RSD dosyasını buraya bırak</b><span>ya da tıklayıp seç</span>
+          <div><b>.RSD dosyasını buraya bırak</b><span>ya da tıklayıp seç</span></div>
         </label>
-        <div class="ozellikler">
-          <div><i>◎</i><b>Derinlik haritası</b><span>uydu üzerinde, eş derinlik çizgileriyle</span></div>
-          <div><i>≋</i><b>Canlı sonar kesiti</b><span>dip çizgisini elle düzelt</span></div>
-          <div><i>▦</i><b>Zemin, hacim, değişim</b><span>kot–alan–hacim, sediman birikimi</span></div>
-          <div><i>⌁</i><b>Mühendislik çıktıları</b><span>TUREF/UTM, GeoTIFF, SHP, DXF, PDF</span></div>
-        </div>
       </div>
     </section>
 
@@ -97,12 +90,8 @@
           <div id="projeMeta" class="proje-meta"></div>
         </div>
         <div class="ust-sag">
-          <button class="btn hayalet" id="kayitEkleBtn" title="Aynı projeye başka bir RSD kaydı ekle">
-            <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Kayıt ekle</span></button>
           <button class="btn hayalet" id="projeAyarBtn" title="Ölçüm parametreleri ve kayıtlar">
             <svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="6" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="10" cy="12" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="18" cy="18" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span>Proje ayarları</span></button>
-          <button class="btn hayalet" id="klasorBtn" title="Çıktı klasörünü Dosya Gezgini'nde aç" hidden>
-            <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span>Klasör</span></button>
           <div class="acilir">
             <button class="btn" id="raporBtn" title="Rapor oluştur / aç">
               <svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span>Rapor</span><i class="ok">▾</i></button>
@@ -115,6 +104,8 @@
           <div class="acilir">
             <button class="btn hayalet ikon-btn" id="dahaBtn" title="Diğer işlemler" aria-label="Diğer işlemler">⋯</button>
             <div class="menu sag" id="dahaMenu" hidden>
+              <button id="kayitEkleBtn">Bu projeye kayıt ekle</button>
+              <button id="klasorBtn" hidden>Çıktı klasörünü aç</button>
               <button data-d="yeniden">Tüm analizleri yeniden hesapla</button>
               <button data-d="hata">Hata raporu oluştur</button>
               <button data-d="sil" class="tehlike">Projeyi sil</button>
@@ -128,18 +119,22 @@
         <button class="btn kucuk" id="yenidenBtn">Yeniden hesapla</button>
       </div>
 
-      <div id="kpiler" class="kpiler"></div>
+      <div id="profilBant" class="profil-bant" hidden>
+        <canvas id="profil" role="img" aria-label="Kayıt boyunca dip profili"></canvas>
+        <div id="olculer" class="olculer"></div>
+        <div id="profilEtiket" class="profil-etiket" hidden></div>
+      </div>
 
       <!-- temel analiz suruyorsa -->
       <div id="isleniyor" class="isleniyor" hidden>
-        <div class="radar kucuk"><div class="radar-tarama"></div><div class="radar-halka h1"></div><div class="radar-halka h2"></div></div>
+        <div id="isleniyorIsaret"></div>
         <div class="isleniyor-ic">
           <h2>Kayıt analiz ediliyor</h2>
           <p id="isleniyorAdim">Hazırlanıyor…</p>
-          <div class="cubuk buyuk"><i id="isleniyorCubuk"></i></div>
+          <div class="cubuk"><i id="isleniyorCubuk"></i></div>
           <ol id="isleniyorAdimlar" class="adimlar"></ol>
+          <button class="btn hayalet kucuk" id="temelIptal">İptal</button>
         </div>
-        <button class="btn hayalet kucuk" id="temelIptal">İptal</button>
       </div>
       <div id="hataKutu" class="hata-kutu" hidden></div>
 
@@ -150,6 +145,7 @@
         <button data-sekme="grafik">Grafikler</button>
         <button data-sekme="analiz">Analizler <em id="analizRozet" hidden></em></button>
         <button data-sekme="dosya">Dosyalar</button>
+        <span class="cizgi" id="sekmeCizgi"></span>
       </nav>
 
       <!-- HARITA -->
@@ -166,12 +162,14 @@
           </div>
           <div class="arac-ipucu" id="aracIpucu" hidden></div>
           <div class="katman-panel" id="katmanPanel">
-            <div class="kp-baslik">Altlık</div>
-            <div class="seg" id="altlikSec">
-              <button data-a="uydu" class="aktif">Uydu</button><button data-a="koyu">Koyu</button><button data-a="yok">Yok</button>
-            </div>
-            <div class="kp-baslik">Katmanlar</div>
-            <div id="katmanListe"></div>
+            <button class="kp-ust" id="katmanAc" aria-expanded="true"><span>Katmanlar</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <div class="kp-govde"><div>
+              <div id="katmanListe"></div>
+              <div class="kp-baslik">Arka plan</div>
+              <div class="seg" id="altlikSec">
+                <button data-a="uydu" class="aktif">Uydu</button><button data-a="koyu">Koyu</button><button data-a="yok">Yok</button>
+              </div>
+            </div></div>
           </div>
           <div class="efsane" id="efsane" hidden></div>
           <div class="harita-ipucu" id="haritaIpucu">Rotaya tıkla: o noktanın sonar kesiti açılır</div>
@@ -196,7 +194,7 @@
         <div class="uc-kap">
           <div class="uc-sahne" id="ucSahne">
             <canvas id="ucCanvas"></canvas>
-            <div class="uc-ipucu">Sürükle: döndür · Sağ tuş ya da Shift+sürükle: kaydır · Tekerlek: yakınlaştır · Çift tık: sıfırla</div>
+            <div class="uc-ipucu">Sürükle: döndür · Shift+sürükle: kaydır · Tekerlek: yakınlaştır</div>
             <div class="uc-pusula" id="ucPusula" title="Kuzey"><svg viewBox="0 0 40 40"><path d="M20 3 27 23 20 18.5 13 23Z" fill="#f43f5e"/><path d="M20 37 13 17 20 21.5 27 17Z" fill="rgba(255,255,255,.4)"/></svg><b>K</b></div>
             <div class="uc-okuma" id="ucOkuma" hidden></div>
             <div class="uc-efsane" id="ucEfsane"></div>
@@ -228,7 +226,7 @@
             <div class="uc-grup">
               <div class="uc-baslik">Dışa aktar</div>
               <div class="uc-disari"><button class="btn hayalet kucuk" id="ucPng">PNG</button><button class="btn hayalet kucuk" id="ucObj">OBJ</button><button class="btn hayalet kucuk" id="ucStl">STL</button></div>
-              <small class="ince">OBJ / STL kapalı katı model olarak (taban plakalı) verilir; 3B yazıcı ve CAD için.</small>
+              <small class="ince">OBJ ve STL, 3B yazıcı ve CAD içindir.</small>
             </div>
           </aside>
         </div>
@@ -264,11 +262,6 @@
           </div>
           <div class="kesit-gorsel buyuk"><img id="sonarImg" alt="Sonar kesiti"><canvas id="sonarCanvas"></canvas><div class="yukleniyor" id="sonarYuk"></div></div>
           <input type="range" id="zamanCubuk" class="zaman-cubuk" min="0" max="100" value="0" aria-label="Kayıt içinde konum">
-          <div class="cubuk-etiket"><span id="zcBas">0 dk</span><span>Çubuğu sürükle ya da ←/→ tuşlarını kullan</span><span id="zcSon">–</span></div>
-        </div>
-        <div class="kart">
-          <div class="kart-baslik">Tüm kayıt <span class="ince">tıkla: o ana git</span></div>
-          <div class="genel-bakis"><img id="genelImg" alt="Tüm kaydın sonar görüntüsü"></div>
         </div>
       </div>
 
@@ -292,7 +285,7 @@
 
       <!-- ANALIZ -->
       <div class="sekme" id="sekme-analiz" hidden>
-        <p class="aciklama">Temel analiz her yüklemede otomatik çalışır. Diğerleri isteğe bağlı: ihtiyacın olanı çalıştır, sonuçlar haritaya, rapora ve dosyalara eklenir.</p>
+        <p class="aciklama">İhtiyacın olan analizi çalıştır; sonuçlar haritaya, rapora ve dosyalara eklenir.</p>
         <div id="analizKartlar" class="analiz-izgara"></div>
       </div>
 

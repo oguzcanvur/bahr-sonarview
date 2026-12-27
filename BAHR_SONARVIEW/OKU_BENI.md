@@ -13,7 +13,7 @@ Bu klasördeki **`run.bat`** ya da **`BAHR SONARVIEW`** kısayoluna çift tıkla
 ## Kullanım
 
 1. **Yeni kayıt yükle**'ye tıkla ve Garmin cihazın hafıza kartındaki `Sonar*.RSD` dosyasını seç (ya da dosyayı pencereye sürükle). Bozuk ya da Garmin olmayan dosyalar yüklenmeden reddedilir.
-2. **Temel analiz** kendiliğinden çalışır (~1 dk). Aynı göletin başka RSD dosyaları varsa üstteki **Kayıt ekle** ile aynı projede birleştir.
+2. **Temel analiz** kendiliğinden çalışır (~1 dk). Aynı göletin başka RSD dosyaları varsa sağ üstteki **⋯ → Bu projeye kayıt ekle** ile aynı projede birleştir.
 3. Sekmeler:
    - **Harita**: uydu üzerinde katmanlar (derinlik, eş derinlik çizgileri, belirsizlik, zemin, değişim, notlar). Soldaki araçlarla **mesafe** ve **alan** ölçebilir, bir hat boyunca **derinlik profili** çizebilir, haritaya **not / işaret** koyabilirsin. Rotaya tıklayınca o noktanın sonar kesiti açılır.
    - **3B**: dip yüzeyini üç boyutlu gösterir; **yalnızca istediğin alanı** modellersin. *Haritadan alan seç* ile dikdörtgen ya da çokgen çiz; model sadece o şeklin içinde üretilir. Dikey büyütme, renk (derinlik / eğim / zemin / ölçüm-tahmin), kontur ve su yüzeyi ayarlanır; fareyle gezdikçe o noktanın derinliği okunur. **PNG**, **OBJ** ve **STL** (taban plakalı kapalı katı) olarak dışa aktarılır.

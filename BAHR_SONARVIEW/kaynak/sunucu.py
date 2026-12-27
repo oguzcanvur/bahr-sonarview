@@ -540,26 +540,47 @@ def guncelleme_kur() -> dict:
         raise KullaniciHatasi("Otomatik kurulum yalnızca paketlenmiş programda yapılabilir.")
     if INDIRME["durum"] != "hazir":
         raise KullaniciHatasi("Önce güncellemeyi indirin.")
-    acik = GDIR / "acik"
-    shutil.rmtree(acik, ignore_errors=True)
-    with zipfile.ZipFile(INDIRME["yol"]) as z:
-        z.extractall(acik)
-    exe = next(acik.rglob("BAHR SONARVIEW.exe"), None)
+    # \\?\ on eki: program derin bir klasordeyse 260 karakterlik yol sinirina takilmadan acilir
+    acik = Path("\\\\?\\" + str(GDIR.resolve() / "acik"))
+    try:
+        shutil.rmtree(acik, ignore_errors=True)
+        with zipfile.ZipFile(INDIRME["yol"]) as z:
+            z.extractall(acik)
+        exe = next(acik.rglob("BAHR SONARVIEW.exe"), None)
+    except Exception as e:  # noqa: BLE001
+        raise KullaniciHatasi(f"Güncelleme paketi açılamadı ({type(e).__name__}). Yeni sürümü sürüm sayfasından elle indirebilirsiniz.")
     if exe is None:
         raise KullaniciHatasi("Güncelleme paketi beklenen yapıda değil.")
-    yeni = exe.parent
-    hedef = UYGULAMA_KOK
+
+    def yol(y):                                           # toplu is dosyasinda % ozel karakterdir
+        return str(y).removeprefix("\\\\?\\").replace("%", "%%")
+    pid = os.getpid()
+    # Boru (|) ve timeout kullanilmaz: penceresiz surecte ikisi de takilir ya da hata verir.
     bat = GDIR / "guncelle.bat"
     bat.write_text(f"""@echo off
 chcp 65001 >nul
+set "S=%SystemRoot%\\System32"
+set /a N=0
 :bekle
-tasklist /FI "PID eq {os.getpid()}" | find "{os.getpid()}" >nul && (timeout /t 1 /nobreak >nul & goto bekle)
-robocopy "{yeni}" "{hedef}" /E /XD Projeler .pencere _guncelleme /XF ayarlar.json firma_logo.png /NFL /NDL /NJH /NJS /NP >nul
-start "" "{hedef / 'BAHR SONARVIEW.exe'}"
+"%S%\\tasklist.exe" /FI "PID eq {pid}" /FO CSV /NH > surec.txt 2>nul
+"%S%\\findstr.exe" /C:"\\"{pid}\\"" surec.txt >nul 2>&1
+if errorlevel 1 goto kopyala
+set /a N+=1
+if %N% GEQ 60 goto kopyala
+"%S%\\ping.exe" -n 2 127.0.0.1 >nul
+goto bekle
+:kopyala
+"%S%\\Robocopy.exe" "{yol(exe.parent)}" "{yol(UYGULAMA_KOK)}" /E /R:15 /W:1 /XD Projeler .pencere _guncelleme /XF ayarlar.json firma_logo.png /NFL /NDL /NP > guncelleme_gunlugu.txt 2>&1
+if errorlevel 8 goto ac
+del /q paket.zip surec.txt >nul 2>&1
+rmdir /s /q acik >nul 2>&1
+:ac
+start "" "{yol(UYGULAMA_KOK / 'BAHR SONARVIEW.exe')}"
 """, encoding="utf-8")
-    subprocess.Popen(["cmd", "/c", str(bat)], cwd=str(GDIR),
-                     creationflags=getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
-                     | getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    env = dict(os.environ, PYINSTALLER_RESET_ENVIRONMENT="1")   # yeni program eskisinin ic yollarini devralmasin
+    subprocess.Popen([os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32", "cmd.exe"), "/c", ".\\guncelle.bat"],
+                     cwd=str(GDIR), env=env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                     creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0))
     return {"tamam": True}
 
 

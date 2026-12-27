@@ -63,7 +63,28 @@ def imza_oku():
         return None
 
 
+def kontrol(m):
+    """Analize uygun olmayan kayitlari anlasilir bir mesajla durdurur (her calistirmada, atlansa bile)."""
+    sorun = []
+    try:
+        dt = pd.to_datetime(m["date"] + " " + m["time"], format="ISO8601", errors="coerce")
+        sure = float((dt.max() - dt.min()).total_seconds())
+    except Exception:
+        sure = float(m["time_s"].max() - m["time_s"].min()) if "time_s" in m else 0.0
+    if len(m) < 300:
+        sorun.append(f"kayıt çok kısa ({sure:.0f} saniye, {len(m)} ping)")
+    if m["inst_dep_m"].notna().sum() < 100:
+        sorun.append("derinlik okuması yok (cihaz dibi görmemiş; dönüştürücü suda değilmiş ya da sonar kapalıymış olabilir)")
+    gps = m["lat"].between(-90, 90) & m["lon"].between(-180, 180) & (m["lat"].abs() > 0.01) & (m["lat"] > -179)
+    if gps.mean() < 0.5:
+        sorun.append("GPS konumu yok (cihaz uydu bulmadan kaydedilmiş)")
+    if sorun:
+        sys.exit("HATA: Bu kayıt analiz edilemiyor: " + "; ".join(sorun)
+                 + ". Garmin'de kaydı GPS konumu bulunduktan ve tekne suda ilerlerken başlatıp en az birkaç dakika kaydedin.")
+
+
 if imza_oku() == imza and os.path.exists(META_HAM):
+    kontrol(pd.read_csv(META_HAM, usecols=lambda c: c in {"date", "time", "time_s", "inst_dep_m", "lat", "lon"}))
     print("Kayıtlar değişmedi; çözme atlandı")
     print("@@ilerleme 1.0", flush=True)
     sys.exit(0)
@@ -127,9 +148,6 @@ for c in ["cozumleme/zemin/_ping_oznitelik_onbellek.npz", "cozumleme/sukolonu/_s
     if os.path.exists(c):
         os.remove(c)
 
-if m["inst_dep_m"].notna().sum() < 100:
-    sys.exit("HATA: Kayıtta derinlik okuması yok denecek kadar az; cihaz kayıt sırasında dibi görmemiş olabilir")
-if (m["lat"].abs() < 0.01).mean() > 0.5:
-    sys.exit("HATA: Kayıtta GPS konumu yok; harita üretilemez. Cihazın GPS'i açıkken kaydedilmiş bir dosya yükleyin")
+kontrol(m)
 print(f"{len(kayitlar)} kayıt, {len(m)} ping birleştirildi")
 print("@@ilerleme 1.0", flush=True)
